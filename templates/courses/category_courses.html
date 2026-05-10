@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} Courses - LearnHub{% endblock %}
+{% block content %}
+
+<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;padding:3.5rem 0;">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.4);">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color:rgba(255,255,255,.6);">Home</a></li>
+        <li class="breadcrumb-item active" style="color:rgba(255,255,255,.8);">{{ category.name }}</li>
+      </ol>
+    </nav>
+    <div class="d-flex align-items-center gap-4">
+      <div style="width:70px;height:70px;border-radius:16px;background:rgba(108,99,255,.25);border:1px solid rgba(108,99,255,.4);display:flex;align-items:center;justify-content:center;font-size:2rem;">
+        <i class="bi {{ category.icon }}"></i>
+      </div>
+      <div>
+        <h1 style="font-weight:800;margin:0;">{{ category.name }}</h1>
+        <p style="opacity:.7;margin:0;margin-top:.3rem;">{{ courses.count }} course{{ courses.count|pluralize }} available</p>
+        {% if category.description %}<p style="opacity:.6;font-size:.9rem;margin-top:.4rem;">{{ category.description }}</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  {% if courses %}
+  <div class="row g-4">
+    {% for course in courses %}
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      {% include 'courses/_course_card.html' %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:6rem 2rem;">
+    <i class="bi bi-{{ category.icon|default:'book' }}" style="font-size:5rem;opacity:.2;display:block;margin-bottom:1.5rem;"></i>
+    <h4 style="font-weight:700;">No courses in {{ category.name }} yet</h4>
+    <p style="color:var(--text-muted);max-width:350px;margin:0 auto 2rem;">
+      Be the first to teach in this category, or check back soon!
+    </p>
+    <div class="d-flex gap-3 justify-content-center">
+      <a href="{% url 'course_list' %}" class="btn btn-outline-primary">Browse All Courses</a>
+      {% if user.is_authenticated and user.role == 'instructor' %}
+      <a href="{% url 'create_course' %}" class="btn btn-primary">Create a Course</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

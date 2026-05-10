@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}LearnHub - Learn Without Limits{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="hero-badge"><i class="bi bi-stars me-1"></i> #1 Online Learning Platform</span>
+        <h1>Expand Your Skills,<br><span>Shape Your Future</span></h1>
+        <p class="lead mt-3">Join millions of learners. Expert courses in programming, design, business &amp; more.</p>
+        <form class="search-bar mt-4" action="{% url 'course_list' %}" method="GET">
+          <input type="text" name="q" placeholder="What do you want to learn?" class="form-control">
+          <button type="submit" class="btn"><i class="bi bi-search me-1"></i>Search</button>
+        </form>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="number">{{ total_courses }}+</div><div class="label">Expert Courses</div></div>
+          <div class="hero-stat"><div class="number">{{ total_students }}+</div><div class="label">Active Students</div></div>
+          <div class="hero-stat"><div class="number">50+</div><div class="label">Top Instructors</div></div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div style="background:rgba(108,99,255,.12);border-radius:24px;padding:2.5rem 3rem;border:1px solid rgba(108,99,255,.25);text-align:center;">
+          <i class="bi bi-mortarboard" style="font-size:6rem;color:rgba(108,99,255,.7);"></i>
+          <div class="mt-3 text-white"><div class="fw-bold" style="font-size:1.1rem;">Start learning today</div><div style="color:rgba(255,255,255,.6);">Access anytime, anywhere</div></div>
+          <a href="{% url 'register' %}" class="btn btn-primary mt-3 w-100">Join for Free</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-4"><span class="section-label">Browse</span><h2>Top Categories</h2></div>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-6 col-md-3 col-lg-2">
+        <a href="{% url 'category_courses' cat.slug %}" class="category-card">
+          <span class="icon"><i class="bi {{ cat.icon }}"></i></span>
+          <div class="name">{{ cat.name }}</div>
+          <div class="count">{{ cat.courses.count }} courses</div>
+        </a>
+      </div>
+      {% empty %}
+      <p class="text-center text-muted">Categories coming soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured_courses %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="section-label">Handpicked</span><h2 class="mb-0">Featured Courses</h2></div>
+      <a href="{% url 'course_list' %}" class="btn btn-outline-primary">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for course in featured_courses %}
+      <div class="col-sm-6 col-lg-3">{% include 'courses/_course_card.html' %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="section-label">Trending</span><h2 class="mb-0">Latest Courses</h2></div>
+      <a href="{% url 'course_list' %}" class="btn btn-outline-primary">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for course in popular_courses %}
+      <div class="col-sm-6 col-lg-3">{% include 'courses/_course_card.html' %}</div>
+      {% empty %}
+      <div class="col-12 empty-state"><i class="bi bi-book"></i><h5>No courses yet</h5><a href="{% url 'register' %}">Be the first instructor!</a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));">
+  <div class="container text-center text-white">
+    <h2 class="mb-3" style="font-size:2.2rem;font-weight:800;">Ready to Start Learning?</h2>
+    <p class="mb-4" style="font-size:1.1rem;opacity:.9;">Join thousands of learners. Free to sign up!</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'register' %}" class="btn btn-light btn-lg" style="color:var(--primary);font-weight:700;">Get Started Free</a>
+      <a href="{% url 'course_list' %}" class="btn btn-outline-light btn-lg" style="font-weight:600;">Browse Courses</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

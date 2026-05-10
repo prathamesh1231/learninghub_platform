@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Profile - LearnHub{% endblock %}
+{% block content %}
+<div class="profile-header">
+  <div class="container">
+    <div class="d-flex align-items-center gap-4">
+      <div class="profile-avatar-wrap">
+        {% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" style="width:100%;height:100%;object-fit:cover;">
+        {% else %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% endif %}
+      </div>
+      <div>
+        <h2 style="font-weight:800;margin:0;">{{ user.get_full_name|default:user.username }}</h2>
+        <div style="color:rgba(255,255,255,.7);">{{ user.email }}</div>
+        <span style="background:rgba(108,99,255,.3);color:#c4bfff;border-radius:50px;padding:.2rem .8rem;font-size:.8rem;font-weight:600;margin-top:.5rem;display:inline-block;">{{ user.get_role_display }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div style="background:white;border-radius:var(--radius);padding:2rem;border:1px solid var(--border);">
+        <h5 style="font-weight:700;margin-bottom:1.5rem;"><i class="bi bi-person-gear me-2" style="color:var(--primary);"></i>Edit Profile</h5>
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger" style="font-size:.8rem;">{{ field.errors }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Save Changes</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div style="background:white;border-radius:var(--radius);padding:1.5rem;border:1px solid var(--border);margin-bottom:1.5rem;">
+        <h6 style="font-weight:700;"><i class="bi bi-info-circle me-2" style="color:var(--primary);"></i>Account Info</h6>
+        <div class="mt-3" style="font-size:.9rem;">
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--border);"><span class="text-muted">Username</span><span>{{ user.username }}</span></div>
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--border);"><span class="text-muted">Role</span><span>{{ user.get_role_display }}</span></div>
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--border);"><span class="text-muted">Member since</span><span>{{ user.date_joined|date:"M Y" }}</span></div>
+          <div class="d-flex justify-content-between py-2"><span class="text-muted">Courses enrolled</span><span>{{ enrollments.count }}</span></div>
+        </div>
+      </div>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-primary w-100"><i class="bi bi-speedometer2 me-2"></i>Go to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  if (!el.classList.contains('form-control') && !el.classList.contains('form-select')) {
+    el.classList.add(el.tagName === 'SELECT' ? 'form-select' : 'form-control');
+  }
+});
+</script>
+{% endblock %}

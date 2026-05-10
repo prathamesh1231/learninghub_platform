@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }} - LearnHub{% endblock %}
+{% block content %}
+
+<div class="course-hero">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <nav aria-label="breadcrumb" class="mb-3">
+          <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.5);">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color:rgba(255,255,255,.6);">Home</a></li>
+            {% if course.category %}<li class="breadcrumb-item"><a href="{% url 'category_courses' course.category.slug %}" style="color:rgba(255,255,255,.6);">{{ course.category.name }}</a></li>{% endif %}
+            <li class="breadcrumb-item active" style="color:rgba(255,255,255,.8);">{{ course.title }}</li>
+          </ol>
+        </nav>
+        <h1>{{ course.title }}</h1>
+        <p style="opacity:.8;font-size:1.05rem;">{{ course.short_description }}</p>
+        <div class="d-flex flex-wrap gap-3 mt-3 align-items-center">
+          <span class="badge badge-{{ course.level }}" style="font-size:.85rem;padding:.35rem .8rem;">{{ course.get_level_display }}</span>
+          <div class="d-flex align-items-center gap-1">
+            <span style="color:#f59e0b;font-weight:700;">{{ course.avg_rating }}</span>
+            <div class="rating-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></div>
+            <span style="opacity:.7;">({{ reviews.count }} reviews)</span>
+          </div>
+          <span style="opacity:.7;"><i class="bi bi-people me-1"></i>{{ course.total_students }} students</span>
+          <span style="opacity:.7;"><i class="bi bi-translate me-1"></i>{{ course.language }}</span>
+        </div>
+        <div class="mt-3" style="opacity:.8;">
+          By <strong>{{ course.instructor.get_full_name|default:course.instructor.username }}</strong>
+          &bull; Updated {{ course.updated_at|date:"M Y" }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- What You'll Learn -->
+      {% if course.what_you_learn %}
+      <div style="background:white;border-radius:var(--radius);padding:2rem;border:1px solid var(--border);margin-bottom:2rem;">
+        <h4 style="font-weight:700;">What You'll Learn</h4>
+        <div class="row g-2 mt-2">
+          {% for item in course.what_you_learn.splitlines %}
+          {% if item %}
+          <div class="col-sm-6 d-flex gap-2 align-items-start">
+            <i class="bi bi-check2" style="color:var(--primary);margin-top:3px;flex-shrink:0;"></i>
+            <span style="font-size:.9rem;">{{ item }}</span>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Curriculum -->
+      <div style="margin-bottom:2rem;">
+        <h4 style="font-weight:700;">Course Content</h4>
+        <small class="text-muted">{{ course.total_lectures }} lectures &bull; {{ course.total_duration }} minutes total</small>
+        <div class="mt-3">
+          {% for section in sections %}
+          <div class="curriculum-section">
+            <div class="section-title" onclick="toggleSection(this)">
+              <span><i class="bi bi-chevron-down me-2"></i>{{ section.title }}</span>
+              <span style="font-size:.8rem;color:var(--text-muted);">{{ section.lectures.count }} lectures</span>
+            </div>
+            <div class="section-body">
+              {% for lecture in section.lectures.all %}
+              <div class="lecture-item">
+                <i class="bi bi-{% if lecture.content_type == 'video' %}play-circle{% elif lecture.content_type == 'quiz' %}question-circle{% else %}file-text{% endif %}" style="color:var(--primary);"></i>
+                <span style="flex:1;">{{ lecture.title }}</span>
+                {% if lecture.is_preview %}<span class="preview-badge">Preview</span>{% endif %}
+                {% if lecture.duration_minutes %}<small class="text-muted">{{ lecture.duration_minutes }}m</small>{% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-muted">Curriculum not available yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Requirements -->
+      {% if course.requirements %}
+      <div style="background:white;border-radius:var(--radius);padding:2rem;border:1px solid var(--border);margin-bottom:2rem;">
+        <h4 style="font-weight:700;">Requirements</h4>
+        {% for item in course.requirements.splitlines %}{% if item %}
+        <div class="d-flex gap-2 mt-2"><i class="bi bi-dot" style="color:var(--primary);"></i><span style="font-size:.9rem;">{{ item }}</span></div>
+        {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Description -->
+      <div style="background:white;border-radius:var(--radius);padding:2rem;border:1px solid var(--border);margin-bottom:2rem;">
+        <h4 style="font-weight:700;">Description</h4>
+        <p style="line-height:1.8;color:#555;">{{ course.description }}</p>
+      </div>
+
+      <!-- Instructor -->
+      <div style="background:white;border-radius:var(--radius);padding:2rem;border:1px solid var(--border);margin-bottom:2rem;">
+        <h4 style="font-weight:700;">Instructor</h4>
+        <div class="d-flex gap-3 mt-3">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.3rem;flex-shrink:0;font-family:'Sora',sans-serif;">
+            {{ course.instructor.first_name|first|upper }}{{ course.instructor.last_name|first|upper }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:1.1rem;">{{ course.instructor.get_full_name|default:course.instructor.username }}</div>
+            <div class="text-muted" style="font-size:.9rem;">Expert Instructor</div>
+            {% if course.instructor.bio %}<p style="margin-top:.5rem;font-size:.9rem;color:#555;">{{ course.instructor.bio }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div style="background:white;border-radius:var(--radius);padding:2rem;border:1px solid var(--border);">
+        <h4 style="font-weight:700;">Student Reviews</h4>
+        <div class="d-flex align-items-center gap-4 my-3">
+          <div class="text-center">
+            <div style="font-size:4rem;font-weight:800;color:var(--primary);font-family:'Sora',sans-serif;line-height:1;">{{ course.avg_rating }}</div>
+            <div class="rating-stars" style="font-size:1.1rem;">
+              {% for i in "12345" %}{% if forloop.counter <= course.avg_rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}
+            </div>
+            <div style="font-size:.85rem;color:var(--text-muted);">Course Rating</div>
+          </div>
+        </div>
+
+        {% if is_enrolled and not user_review %}
+        <div style="background:#f8f8fc;border-radius:var(--radius-sm);padding:1.5rem;margin-bottom:1.5rem;">
+          <h6 style="font-weight:700;">Leave a Review</h6>
+          <form method="POST" action="{% url 'add_review' course.slug %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Rating</label>
+              <div class="d-flex gap-2">
+                {% for val in "12345" %}
+                <label style="cursor:pointer;">
+                  <input type="radio" name="rating" value="{{ forloop.counter }}" style="display:none;">
+                  <i class="bi bi-star" style="font-size:1.5rem;color:#ddd;" onmouseover="hoverStar(this,{{ forloop.counter }})" onmouseout="resetStars()" onclick="selectStar({{ forloop.counter }})"></i>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="mb-3">
+              <textarea name="comment" class="form-control" rows="3" placeholder="Share your experience..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% for review in reviews %}
+        <div style="border-top:1px solid var(--border);padding:1.2rem 0;">
+          <div class="d-flex gap-3">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.85rem;flex-shrink:0;">
+              {{ review.student.first_name|first|upper }}
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:600;">{{ review.student.get_full_name|default:review.student.username }}</div>
+              <div class="rating-stars" style="font-size:.8rem;">
+                {% for i in "12345" %}{% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}
+              </div>
+              <p style="margin-top:.5rem;font-size:.9rem;color:#555;">{{ review.comment }}</p>
+              <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted mt-3">No reviews yet. Be the first to review!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="course-sidebar">
+        {% if course.thumbnail %}
+        <img src="{{ course.thumbnail.url }}" style="width:100%;height:200px;object-fit:cover;" alt="">
+        {% else %}
+        <div style="height:200px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:5rem;color:rgba(255,255,255,.7);">
+          <i class="bi bi-play-circle"></i>
+        </div>
+        {% endif %}
+        <div style="padding:1.5rem;">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            {% if course.effective_price == 0 %}
+              <span class="sidebar-price" style="color:#10b981;">Free</span>
+            {% else %}
+              <span class="sidebar-price">₹{{ course.effective_price }}</span>
+              {% if course.discount_price %}<span style="text-decoration:line-through;color:var(--text-muted);">₹{{ course.price }}</span>{% endif %}
+            {% endif %}
+          </div>
+
+          {% if is_enrolled %}
+            <a href="{% url 'course_learn' course.slug %}" class="btn-enroll text-center d-block mb-2" style="text-decoration:none;padding:.8rem;color:white;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;font-weight:700;">
+              <i class="bi bi-play-circle me-2"></i>Continue Learning
+            </a>
+          {% elif user.is_authenticated %}
+            <a href="{% url 'enroll_course' course.slug %}" class="btn-enroll d-block mb-2 text-center" style="text-decoration:none;color:white;">
+              <i class="bi bi-lightning-charge me-2"></i>Enroll Now
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn-enroll d-block mb-2 text-center" style="text-decoration:none;color:white;">
+              <i class="bi bi-lock me-2"></i>Login to Enroll
+            </a>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            {% if user.is_authenticated and not is_enrolled %}
+            <a href="{% url 'toggle_wishlist' course.slug %}" class="btn {% if in_wishlist %}btn-danger{% else %}btn-outline-secondary{% endif %} flex-fill btn-sm">
+              <i class="bi bi-heart{% if in_wishlist %}-fill{% endif %} me-1"></i>{% if in_wishlist %}Wishlisted{% else %}Wishlist{% endif %}
+            </a>
+            {% endif %}
+          </div>
+
+          <ul class="list-unstyled mt-3" style="font-size:.88rem;">
+            <li style="padding:.4rem 0;border-bottom:1px solid var(--border);"><i class="bi bi-clock text-primary me-2"></i>{{ course.total_duration }} minutes of content</li>
+            <li style="padding:.4rem 0;border-bottom:1px solid var(--border);"><i class="bi bi-play-circle text-primary me-2"></i>{{ course.total_lectures }} lectures</li>
+            <li style="padding:.4rem 0;border-bottom:1px solid var(--border);"><i class="bi bi-bar-chart text-primary me-2"></i>{{ course.get_level_display }}</li>
+            <li style="padding:.4rem 0;border-bottom:1px solid var(--border);"><i class="bi bi-translate text-primary me-2"></i>{{ course.language }}</li>
+            <li style="padding:.4rem 0;"><i class="bi bi-patch-check text-primary me-2"></i>Certificate of completion</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleSection(el) {
+  const body = el.nextElementSibling;
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  el.querySelector('i').className = body.style.display === 'none' ? 'bi bi-chevron-right me-2' : 'bi bi-chevron-down me-2';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}My Cart - LearnHub{% endblock %}
+{% block content %}
+
+<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;padding:3rem 0;">
+  <div class="container">
+    <h1 style="font-weight:800;"><i class="bi bi-cart3 me-2"></i>My Cart</h1>
+    <p style="opacity:.7;">{{ cart_items|length }} course{{ cart_items|length|pluralize }} in your cart</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  {% if cart_items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% for item in cart_items %}
+      <div style="background:white;border-radius:var(--radius);border:1px solid var(--border);padding:1.5rem;margin-bottom:1rem;display:flex;gap:1.5rem;align-items:center;">
+        {% if item.course.thumbnail %}
+          <img src="{{ item.course.thumbnail.url }}" style="width:100px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0;" alt="">
+        {% else %}
+          <div style="width:100px;height:70px;border-radius:8px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);font-size:1.8rem;flex-shrink:0;">
+            <i class="bi bi-play-circle"></i>
+          </div>
+        {% endif %}
+        <div style="flex:1;min-width:0;">
+          <a href="{% url 'course_detail' item.course.slug %}" style="text-decoration:none;">
+            <div style="font-weight:700;color:var(--gray-900);font-family:'Sora',sans-serif;">{{ item.course.title }}</div>
+          </a>
+          <div style="font-size:.82rem;color:var(--text-muted);margin-top:.2rem;">
+            By {{ item.course.instructor.get_full_name|default:item.course.instructor.username }}
+            &bull; <span class="badge badge-{{ item.course.level }}" style="font-size:.72rem;">{{ item.course.get_level_display }}</span>
+          </div>
+          <div style="font-size:.82rem;color:var(--text-muted);margin-top:.3rem;">
+            <i class="bi bi-play-circle me-1"></i>{{ item.course.total_lectures }} lectures
+            &bull; <i class="bi bi-clock me-1"></i>{{ item.course.total_duration }} min
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:1.2rem;font-weight:800;color:var(--primary);font-family:'Sora',sans-serif;">
+            {% if item.course.effective_price == 0 %}Free{% else %}₹{{ item.course.effective_price }}{% endif %}
+          </div>
+          {% if item.course.discount_price and item.course.price > item.course.discount_price %}
+          <div style="text-decoration:line-through;color:var(--text-muted);font-size:.85rem;">₹{{ item.course.price }}</div>
+          {% endif %}
+          <a href="{% url 'toggle_cart' item.course.slug %}" class="btn btn-sm btn-outline-danger mt-2" style="font-size:.78rem;">
+            <i class="bi bi-trash me-1"></i>Remove
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-4">
+      <div style="background:white;border-radius:var(--radius);border:1px solid var(--border);padding:1.8rem;position:sticky;top:90px;">
+        <h5 style="font-weight:700;margin-bottom:1.5rem;">Order Summary</h5>
+        <div class="d-flex justify-content-between mb-2" style="font-size:.95rem;">
+          <span class="text-muted">Subtotal ({{ cart_items|length }} items)</span>
+          <span>₹{{ total }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3" style="font-size:.95rem;">
+          <span class="text-muted">Discount</span>
+          <span style="color:#10b981;">-₹0</span>
+        </div>
+        <div style="border-top:2px solid var(--border);padding-top:1rem;margin-bottom:1.5rem;">
+          <div class="d-flex justify-content-between">
+            <span style="font-weight:700;font-size:1.1rem;">Total</span>
+            <span style="font-weight:800;font-size:1.3rem;color:var(--primary);font-family:'Sora',sans-serif;">₹{{ total }}</span>
+          </div>
+        </div>
+
+        <!-- Enroll in all free or each course -->
+        {% for item in cart_items %}
+          <a href="{% url 'enroll_course' item.course.slug %}" class="btn btn-primary w-100 mb-2" style="font-weight:600;">
+            <i class="bi bi-lightning-charge me-2"></i>Enroll in {{ item.course.title|truncatechars:25 }}
+          </a>
+        {% endfor %}
+
+        <a href="{% url 'course_list' %}" class="btn btn-outline-secondary w-100 mt-1">
+          <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+        </a>
+
+        <div style="margin-top:1.5rem;padding:1rem;background:#f8f8fc;border-radius:8px;font-size:.82rem;color:var(--text-muted);">
+          <i class="bi bi-shield-check me-1" style="color:var(--primary);"></i>
+          30-day money-back guarantee &bull; Lifetime access &bull; Certificate of completion
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:6rem 2rem;">
+    <i class="bi bi-cart-x" style="font-size:5rem;opacity:.25;display:block;margin-bottom:1.5rem;"></i>
+    <h4 style="font-weight:700;color:var(--gray-800);">Your cart is empty</h4>
+    <p style="color:var(--text-muted);max-width:350px;margin:0 auto 2rem;">Looks like you haven't added any courses yet. Browse our catalog to find something you'll love!</p>
+    <a href="{% url 'course_list' %}" class="btn btn-primary btn-lg">
+      <i class="bi bi-search me-2"></i>Browse Courses
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

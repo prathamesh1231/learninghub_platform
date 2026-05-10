@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LearnHub - Learn Without Limits{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}">Learn<span>Hub</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'course_list' %}"><i class="bi bi-grid me-1"></i>Courses</a></li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          {% if user.role == 'instructor' %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'create_course' %}"><i class="bi bi-plus-circle me-1"></i>Create Course</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'cart' %}"><i class="bi bi-cart3"></i></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'wishlist' %}"><i class="bi bi-heart"></i></a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.8rem;">
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+              </div>
+              {{ user.first_name|default:user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log In</a></li>
+          <li class="nav-item"><a class="btn btn-nav-primary" href="{% url 'register' %}">Sign Up Free</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <h5>Learn<span style="color:var(--primary)">Hub</span></h5>
+        <p style="font-size:.9rem;">Empowering learners worldwide with world-class courses from expert instructors.</p>
+        <div class="d-flex gap-3 mt-3">
+          <a href="#"><i class="bi bi-twitter-x" style="font-size:1.2rem;"></i></a>
+          <a href="#"><i class="bi bi-linkedin" style="font-size:1.2rem;"></i></a>
+          <a href="#"><i class="bi bi-youtube" style="font-size:1.2rem;"></i></a>
+          <a href="#"><i class="bi bi-instagram" style="font-size:1.2rem;"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h5>Explore</h5>
+        <a href="{% url 'course_list' %}">All Courses</a>
+        <a href="#">Instructors</a>
+        <a href="#">Categories</a>
+        <a href="#">Free Courses</a>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h5>Company</h5>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Blog</a>
+        <a href="#">Press</a>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h5>Support</h5>
+        <a href="#">Help Center</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h5>Teach</h5>
+        <a href="{% url 'register' %}">Become Instructor</a>
+        <a href="#">Teaching Guide</a>
+        <a href="#">Resources</a>
+        <a href="#">Community</a>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex justify-content-between align-items-center">
+      <span>© 2024 LearnHub. All rights reserved.</span>
+      <span>Built with <i class="bi bi-heart-fill text-danger"></i> using Django &amp; Bootstrap</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
